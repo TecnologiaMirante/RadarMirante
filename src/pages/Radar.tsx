@@ -25,6 +25,7 @@ import { getDoc, doc } from 'firebase/firestore'
 import { db } from '@/services/firebase'
 import type { SortOption, RadarPost } from '@/types/radar'
 import { DateDropdown, getPresetLabel } from '@/components/ui/DateDropdown'
+import { Skeleton } from '@/components/ui/skeleton'
 import { MonitoringSince } from '@/components/ui/MonitoringSince'
 import { cn } from '@/lib/utils'
 import { formatDistanceToNow } from 'date-fns'
@@ -767,7 +768,12 @@ export default function Radar() {
           ) : loading ? (
             <div className="rounded-lg border border-border/60 overflow-hidden space-y-px">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-14 bg-card animate-pulse border-b border-border/40" style={{ animationDelay: `${i * 60}ms` }} />
+                <div key={i} className="flex items-center gap-3 px-4 py-3 border-b border-border/40">
+                  <Skeleton className="w-6 h-4 flex-shrink-0" />
+                  <Skeleton className="h-4 flex-1" />
+                  <Skeleton className="w-14 h-5 rounded-full flex-shrink-0" />
+                  <Skeleton className="w-8 h-4 flex-shrink-0" />
+                </div>
               ))}
             </div>
           ) : (
@@ -787,7 +793,13 @@ export default function Radar() {
                   <p className="text-xs text-muted-foreground">As 5 publicações com mais comentários no período.</p>
                 </InfoTip>}>
                 {loading ? (
-                  <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-10 bg-secondary rounded animate-pulse" />)}</div>
+                  <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="flex items-center gap-2">
+                      <Skeleton className="w-4 h-4 flex-shrink-0 rounded" />
+                      <Skeleton className="h-4 flex-1" />
+                      <Skeleton className="w-10 h-4 flex-shrink-0" />
+                    </div>
+                  ))}</div>
                 ) : top5.length === 0 ? (
                   <p className="text-xs text-muted-foreground italic">Sem dados</p>
                 ) : (

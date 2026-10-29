@@ -8,6 +8,7 @@ import {
   AlertCircle, Pencil, X, Trash2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Skeleton } from '@/components/ui/skeleton'
 import { formatDistanceToNow, format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { generateScript, type ScriptScenario, type ScriptResult } from '@/services/scriptGenerator'
@@ -363,8 +364,22 @@ export default function TrendDetail() {
 
   if (trendLoading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <RefreshCw className="w-5 h-5 animate-spin text-muted-foreground/40" />
+      <div className="space-y-5">
+        <div className="flex items-center gap-2">
+          <Skeleton className="w-24 h-4 rounded-full" />
+          <Skeleton className="w-16 h-4 rounded-full" />
+        </div>
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="h-4 w-1/2" />
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
+        </div>
+        <Skeleton className="h-28 rounded-xl" />
+        <div className="space-y-2">
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14 rounded-xl" />)}
+        </div>
       </div>
     )
   }

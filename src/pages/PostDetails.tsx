@@ -12,6 +12,7 @@ import { toast } from 'sonner'
 import { formatDistanceToNow } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardContent } from '@/components/ui/card'
 import { ScoreBadge } from '@/components/radar/ScoreBadge'
 import { PlatformBadge } from '@/components/radar/PlatformBadge'
@@ -1002,15 +1003,51 @@ export default function PostDetails() {
 
   if (loading) {
     return (
-      <div className="space-y-4 animate-pulse">
-        <div className="h-7 w-40 bg-card rounded" />
+      <div className="space-y-4">
+        <Skeleton className="h-7 w-32" />
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-5">
           <div className="space-y-4">
-            <div className="h-36 bg-card rounded-xl" />
-            <div className="h-10 bg-card rounded" />
-            <div className="h-64 bg-card rounded-xl" />
+            {/* Post card skeleton */}
+            <div className="bg-card border border-border/60 rounded-xl p-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-5 w-20 rounded-full" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
+              <Skeleton className="h-4 w-4/6" />
+              <div className="flex items-center gap-4 pt-2 border-t border-border/40">
+                <Skeleton className="h-6 w-12 rounded-full" />
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-4 w-16" />
+              </div>
+            </div>
+            {/* Tabs skeleton */}
+            <div className="flex gap-2">
+              <Skeleton className="h-8 w-24 rounded-lg" />
+              <Skeleton className="h-8 w-24 rounded-lg" />
+            </div>
+            {/* Content skeleton */}
+            <div className="bg-card border border-border/60 rounded-xl p-5 space-y-3">
+              <Skeleton className="h-5 w-1/3" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                <Skeleton className="h-20 rounded-lg" />
+                <Skeleton className="h-20 rounded-lg" />
+                <Skeleton className="h-20 rounded-lg" />
+                <Skeleton className="h-20 rounded-lg" />
+              </div>
+            </div>
           </div>
-          <div className="h-80 bg-card rounded-xl" />
+          {/* Sidebar skeleton */}
+          <div className="bg-card border border-border/60 rounded-xl p-5 space-y-4">
+            <Skeleton className="h-10 w-10 rounded-xl mx-auto" />
+            <Skeleton className="h-5 w-2/3 mx-auto" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
+            <Skeleton className="h-9 w-full rounded-lg" />
+          </div>
         </div>
       </div>
     )

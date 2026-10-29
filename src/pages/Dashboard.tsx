@@ -24,6 +24,7 @@ import type { RadarAccountConfig } from '@/contexts/AccountContext'
 import { Link } from 'react-router-dom'
 import { formatDistanceToNow } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { Skeleton } from '@/components/ui/skeleton'
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -206,7 +207,15 @@ function ScoreEvolutionChart({ posts, loading, displayTime }: { posts: RadarPost
   const slots = useMemo(() => buildScoreSlots(posts, displayTime), [posts, displayTime])
 
   if (loading) {
-    return <div className="h-[220px] bg-muted/30 rounded-lg animate-pulse" />
+    return (
+      <div className="h-[220px] rounded-lg space-y-2 p-2">
+        <div className="flex items-end gap-1 h-full">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <Skeleton key={i} className="flex-1 rounded" style={{ height: `${30 + (i % 4) * 15}%` }} />
+          ))}
+        </div>
+      </div>
+    )
   }
   if (slots.length < 2) {
     return (
@@ -327,7 +336,13 @@ function ComparisonSection({ sinceMs, displayTime }: { sinceMs: number | null; d
         <SectionTitle title="Comparativo de contas" sub={`· ${displayTime === 'all' ? 'total histórico' : 'no período'}`} />
         {loading ? (
           <div className="space-y-2 mt-3">
-            {accounts.map(a => <div key={a.id} className="h-10 rounded-lg bg-secondary animate-pulse" />)}
+            {accounts.map(a => (
+            <div key={a.id} className="flex items-center gap-3 py-1">
+              <Skeleton className="w-2 h-2 rounded-full flex-shrink-0" />
+              <Skeleton className="h-4 flex-1" />
+              <Skeleton className="w-16 h-4 flex-shrink-0" />
+            </div>
+          ))}
           </div>
         ) : (
           <div className="space-y-3 mt-3">
@@ -685,7 +700,11 @@ export default function Dashboard() {
               {loading ? (
                 <div className="space-y-2">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="h-10 bg-secondary rounded animate-pulse" />
+                    <div key={i} className="flex items-center gap-2">
+                      <Skeleton className="w-4 h-4 flex-shrink-0 rounded" />
+                      <Skeleton className="h-4 flex-1" />
+                      <Skeleton className="w-12 h-4 flex-shrink-0" />
+                    </div>
                   ))}
                 </div>
               ) : top8.length === 0 ? (

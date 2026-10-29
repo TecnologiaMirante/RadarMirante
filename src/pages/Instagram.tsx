@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils'
 import { useAccount } from '@/contexts/AccountContext'
 import { MonitoringSince, availableDays } from '@/components/ui/MonitoringSince'
 import { formatDistanceToNow } from 'date-fns'
+import { Skeleton } from '@/components/ui/skeleton'
 import { ptBR } from 'date-fns/locale'
 
 // ─── Country names ────────────────────────────────────────────────────────────
@@ -479,13 +480,17 @@ export default function InstagramPage() {
             <InstagramIcon className="w-4 h-4 text-pink-400" />
           </div>
           <div className="space-y-1.5">
-            <div className="h-5 w-32 bg-secondary rounded animate-pulse" />
-            <div className="h-3 w-48 bg-secondary rounded animate-pulse" />
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="h-3 w-48" />
           </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-24 bg-card border border-border/60 rounded-xl animate-pulse" style={{ animationDelay: `${i * 50}ms` }} />
+            <div key={i} className="bg-card border border-border/60 rounded-xl p-4 space-y-2">
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-6 w-1/2" />
+              <Skeleton className="h-3 w-full" />
+            </div>
           ))}
         </div>
       </div>
