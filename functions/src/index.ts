@@ -43,6 +43,8 @@ const geglobomaranhaoToken        = defineSecret('instagram-token-geglobomaranha
 const geglobomaranhaoAccountId    = defineSecret('instagram-account-id-geglobomaranhao')
 const g1maranhaoToken             = defineSecret('instagram-token-g1maranhao')
 const g1maranhaoAccountId         = defineSecret('instagram-account-id-g1maranhao')
+const mirantenewsfmToken          = defineSecret('INSTAGRAM_TOKEN_MIRANTENEWSFM')
+const mirantenewsfmAccountId      = defineSecret('INSTAGRAM_ACCOUNT_ID_MIRANTENEWSFM')
 
 interface AccountEntry {
   radarId: string
@@ -94,6 +96,12 @@ function getActiveAccounts(): AccountEntry[] {
       profile: 'editorial' as AccountProfile,
       getToken: () => g1maranhaoToken.value(),
       getAccountId: () => g1maranhaoAccountId.value(),
+    },
+    {
+      radarId: 'mirantenewsfm',
+      profile: 'radio' as AccountProfile,
+      getToken: () => mirantenewsfmToken.value(),
+      getAccountId: () => mirantenewsfmAccountId.value(),
     },
   ]
 }
@@ -608,7 +616,7 @@ export const syncInsights = onSchedule(
     region: 'southamerica-east1',
     timeoutSeconds: 540,
     memory: '512MiB',
-    secrets: [instagramToken, instagramAccountId, tvmiranteToken, tvmiranteAccountId, imirantepoliticaToken, imirantepoliticaAccountId, mirantefmToken, mirantefmAccountId, imiranteesporteToken, imiranteesporteAccountId, geglobomaranhaoToken, geglobomaranhaoAccountId, g1maranhaoToken, g1maranhaoAccountId],
+    secrets: [instagramToken, instagramAccountId, tvmiranteToken, tvmiranteAccountId, imirantepoliticaToken, imirantepoliticaAccountId, mirantefmToken, mirantefmAccountId, imiranteesporteToken, imiranteesporteAccountId, geglobomaranhaoToken, geglobomaranhaoAccountId, g1maranhaoToken, g1maranhaoAccountId, mirantenewsfmToken, mirantenewsfmAccountId],
   },
   async () => {
     console.log('[syncInsights] Iniciando')
@@ -803,7 +811,7 @@ export const collectInstagram = onSchedule(
     region: 'southamerica-east1',
     timeoutSeconds: 540,
     memory: '512MiB',
-    secrets: [instagramToken, instagramAccountId, tvmiranteToken, tvmiranteAccountId, imirantepoliticaToken, imirantepoliticaAccountId, mirantefmToken, mirantefmAccountId, imiranteesporteToken, imiranteesporteAccountId, geglobomaranhaoToken, geglobomaranhaoAccountId, g1maranhaoToken, g1maranhaoAccountId],
+    secrets: [instagramToken, instagramAccountId, tvmiranteToken, tvmiranteAccountId, imirantepoliticaToken, imirantepoliticaAccountId, mirantefmToken, mirantefmAccountId, imiranteesporteToken, imiranteesporteAccountId, geglobomaranhaoToken, geglobomaranhaoAccountId, g1maranhaoToken, g1maranhaoAccountId, mirantenewsfmToken, mirantenewsfmAccountId],
   },
   async () => {
     console.log('[collectInstagram] Iniciando coleta')

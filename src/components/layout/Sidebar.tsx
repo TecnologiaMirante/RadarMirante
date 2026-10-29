@@ -14,6 +14,8 @@ import imirantepoliticaLogo from '@/assets/imirantepolitica_logo.png'
 import mirantefmLogo from '@/assets/mirantefm96_logo.png'
 import geglobomaranhaoLogo from '@/assets/geglobomaranhao_logo.png'
 import g1maranhaoLogo from '@/assets/g1maranhao_logo.png'
+// mirantenewsfm_logo.png será adicionado em breve
+// import mirantenewsfmLogo from '@/assets/mirantenewsfm_logo.png'
 
 const ACCOUNT_LOGOS: Record<string, string | undefined> = {
   imirante: imiranteLogo,
@@ -23,6 +25,7 @@ const ACCOUNT_LOGOS: Record<string, string | undefined> = {
   mirantefm: mirantefmLogo,
   'ge.globomaranhao': geglobomaranhaoLogo,
   'g1maranhao': g1maranhaoLogo,
+  mirantenewsfm: undefined, // trocar por mirantenewsfmLogo quando o arquivo chegar
 }
 
 const NAV_GROUPS = [

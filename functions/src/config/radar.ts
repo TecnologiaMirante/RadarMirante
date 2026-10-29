@@ -9,6 +9,7 @@ export const ACCOUNT_PROFILES: Record<string, 'editorial' | 'viral' | 'politica'
   imiranteesporte:  'esporte',
   imirantepolitica: 'politica',
   mirantefm:        'radio',
+  mirantenewsfm:    'radio',
 }
 
 // Tetos de scoring por perfil.
