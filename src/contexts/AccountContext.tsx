@@ -22,14 +22,14 @@ export type RadarAccount = string
 // Static fallback data for known accounts — used while Firestore loads
 // and as backward-compat exports for existing consumers
 const STATIC_ACCOUNTS: RadarAccountConfig[] = [
-  { id: 'imirante',         displayName: '@imirante',         shortName: 'iMirante', color: '#38B6FF', active: true,  emProducao: false, order: 0, profile: 'editorial', collectingSince: '2026-09-21' },
-  { id: 'imiranteesporte',  displayName: '@imiranteesporte',  shortName: 'Esporte',  color: '#91BD32', active: true,  emProducao: false, order: 1, profile: 'esporte',    collectingSince: '2026-10-08' },
-  { id: 'imirantepolitica', displayName: '@imirantepolitica', shortName: 'Política', color: '#9333EA', active: true,  emProducao: false, order: 2, profile: 'editorial', collectingSince: '2026-10-01' },
-  { id: 'g1maranhao',        displayName: '@g1maranhao',       shortName: 'G1 MA',   color: '#E8342A', active: true,  emProducao: false, order: 3, profile: 'editorial',  collectingSince: '2026-10-20' },
-  { id: 'ge.globomaranhao',  displayName: '@ge.globomaranhao', shortName: 'GE MA',   color: '#41AD62', active: true,  emProducao: false, order: 4, profile: 'esporte',    collectingSince: '2026-10-19' },
-  { id: 'mirantefm',        displayName: 'Mirante FM 96,1',  shortName: 'FM 96,1', color: '#FF7401', active: true,  emProducao: false, order: 5, profile: 'radio',      collectingSince: '2026-10-05' },
-  { id: 'tvmirante',        displayName: '@tvmirante',        shortName: 'TV',       color: '#0049AF', active: true,  emProducao: false, order: 6, profile: 'viral',      collectingSince: '2026-09-29' },
-  { id: 'mirantenewsfm',   displayName: '@mirantenewsfm',   shortName: 'News FM',  color: '#00ACC1', active: true,  emProducao: false, order: 7, profile: 'radio',      collectingSince: '2026-10-29' },
+  { id: 'imirante', displayName: '@imirante', shortName: 'iMirante', color: '#38B6FF', active: true, emProducao: false, order: 0, profile: 'editorial', collectingSince: '2026-09-21' },
+  { id: 'imiranteesporte', displayName: 'Imirante Esporte', shortName: 'Esporte', color: '#91BD32', active: true, emProducao: false, order: 1, profile: 'esporte', collectingSince: '2026-10-08' },
+  { id: 'imirantepolitica', displayName: 'Imirante Política', shortName: 'Política', color: '#9333EA', active: true, emProducao: false, order: 2, profile: 'editorial', collectingSince: '2026-10-01' },
+  { id: 'g1maranhao', displayName: 'G1 Maranhão', shortName: 'G1 MA', color: '#E8342A', active: true, emProducao: false, order: 3, profile: 'editorial', collectingSince: '2026-10-20' },
+  { id: 'ge.globomaranhao', displayName: 'GE Maranhão', shortName: 'GE MA', color: '#41AD62', active: true, emProducao: false, order: 4, profile: 'esporte', collectingSince: '2026-10-19' },
+  { id: 'mirantefm', displayName: 'Mirante FM 96,1', shortName: 'FM 96,1', color: '#FF7401', active: true, emProducao: false, order: 5, profile: 'radio', collectingSince: '2026-10-05' },
+  { id: 'tvmirante', displayName: 'TV Mirante', shortName: 'TV', color: '#0049AF', active: true, emProducao: false, order: 6, profile: 'viral', collectingSince: '2026-09-29' },
+  { id: 'mirantenewsfm', displayName: 'Mirante News FM 104,1', shortName: 'News FM', color: '#00ACC1', active: true, emProducao: false, order: 7, profile: 'radio', collectingSince: '2026-10-29' },
 ]
 
 export const ACCOUNT_COLORS: Record<string, string> = { imirante: '#38B6FF', imiranteesporte: '#91BD32', imirantepolitica: '#9333EA', mirantefm: '#D85587', 'ge.globomaranhao': '#41AD62', tvmirante: '#0049AF', mirantenewsfm: '#00ACC1' }
@@ -45,14 +45,14 @@ interface AccountContextValue {
 
 const AccountContext = createContext<AccountContextValue>({
   account: 'imirante',
-  setAccount: () => {},
+  setAccount: () => { },
   accounts: STATIC_ACCOUNTS,
   accountsLoading: false,
   getAccount: (id) => STATIC_ACCOUNTS.find(a => a.id === id),
 })
 
 function getSavedAccount(): string {
-  try { return localStorage.getItem('radar-account') ?? 'imirante' } catch {}
+  try { return localStorage.getItem('radar-account') ?? 'imirante' } catch { }
   return 'imirante'
 }
 
@@ -102,7 +102,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   function setAccount(a: string) {
     setAccountState(a)
-    try { localStorage.setItem('radar-account', a) } catch {}
+    try { localStorage.setItem('radar-account', a) } catch { }
   }
 
   function getAccount(id: string): RadarAccountConfig | undefined {

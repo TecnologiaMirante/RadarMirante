@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { TrendingUp, RefreshCw, ExternalLink, Radio, AlertCircle, Clock, History, X, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { subscribeTrends, type PlatformTrends, type TrendTopic, type TrendNewsItem } from '@/services/trends'
+import { Skeleton } from '@/components/ui/skeleton'
 import { getPosts } from '@/services/radar'
 import { useAccount } from '@/contexts/AccountContext'
 import { formatDistanceToNow, format, isToday, isYesterday } from 'date-fns'
@@ -325,6 +326,11 @@ function TrendItem({
   )
 }
 
+// ─── Posts cache (module-level, 2 min TTL) ───────────────────────────────────
+
+let _postsCache: { posts: RadarMatch[]; accountsKey: string; fetchedAt: number } | null = null
+const POSTS_CACHE_TTL = 2 * 60 * 1000
+
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function TrendsPage() {
@@ -349,6 +355,13 @@ export default function TrendsPage() {
 
   useEffect(() => {
     if (!accounts.length) return
+    const accountsKey = accounts.map(a => a.id).join(',')
+    const now = Date.now()
+    if (_postsCache && _postsCache.accountsKey === accountsKey && now - _postsCache.fetchedAt < POSTS_CACHE_TTL) {
+      setRadarPosts(_postsCache.posts)
+      setPostsLoading(false)
+      return
+    }
     setPostsLoading(true)
     const filters: RadarFilters = { platform: 'all', time: '7d', sort: 'recent' }
     Promise.all(accounts.map(a => getPosts(filters, a.id)))
@@ -371,6 +384,7 @@ export default function TrendsPage() {
             })
           }
         }
+        _postsCache = { posts: merged, accountsKey, fetchedAt: Date.now() }
         setRadarPosts(merged)
       })
       .catch(console.error)
@@ -547,8 +561,14 @@ export default function TrendsPage() {
 
         {/* Loading / error / empty */}
         {current.loading ? (
-          <div className="flex items-center justify-center py-16">
-            <RefreshCw className="w-5 h-5 animate-spin text-muted-foreground/40" />
+          <div className="space-y-1.5">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 px-3 py-3 rounded-xl border border-border/40">
+                <Skeleton className="w-6 h-4 flex-shrink-0" />
+                <Skeleton className="h-4 flex-1" style={{ width: `${70 + (i % 3) * 10}%`, maxWidth: '100%' }} />
+                <Skeleton className="w-12 h-4 flex-shrink-0 rounded-full" />
+              </div>
+            ))}
           </div>
         ) : current.error ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center">

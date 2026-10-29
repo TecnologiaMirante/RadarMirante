@@ -211,10 +211,11 @@ export default function Radar() {
 
   const overrideAllLabel = useMemo(() => {
     if (posts.length === 0) return undefined
+    const collectingFloorMs = accountConfig?.collectingSince ? new Date(accountConfig.collectingSince).getTime() : 0
     const earliest = Math.min(...posts.map(p => (p.publishedAt as unknown as import('firebase/firestore').Timestamp).toMillis()))
-    const d = new Date(earliest)
+    const d = new Date(Math.max(earliest, collectingFloorMs))
     return `Desde ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
-  }, [posts])
+  }, [posts, accountConfig])
 
   // Derivados
   const trendingPosts   = useMemo(() => posts.filter(p => p.status === 'trending'),   [posts])
