@@ -7,7 +7,7 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { LogoutDialog } from './LogoutDialog'
-import { useAccount } from '@/contexts/AccountContext'
+import { useAccount, ACCOUNT_LOGOS } from '@/contexts/AccountContext'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -18,31 +18,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
-import imiranteLogo from '@/assets/imirante_logo.png'
-import imiranteEsporteLogo from '@/assets/imiranteesporte_logo.png'
-import tvmiranteLogo from '@/assets/tvmirante_logo.png'
-import imirantepoliticaLogo from '@/assets/imirantepolitica_logo.png'
-import mirantefmLogo from '@/assets/mirantefm96_logo.png'
-import geglobomaranhaoLogo from '@/assets/geglobomaranhao_logo.png'
-import g1maranhaoLogo from '@/assets/g1maranhao_logo.png'
-
-const ACCOUNT_LOGOS: Record<string, string | undefined> = {
-  imirante: imiranteLogo,
-  imiranteesporte: imiranteEsporteLogo,
-  tvmirante: tvmiranteLogo,
-  imirantepolitica: imirantepoliticaLogo,
-  mirantefm: mirantefmLogo,
-  'ge.globomaranhao': geglobomaranhaoLogo,
-  'g1maranhao': g1maranhaoLogo,
-}
 
 const PAGE_MAP: Record<string, { label: string; icon: React.FC<React.SVGProps<SVGSVGElement>>; desc: string }> = {
-  '/radar':     { label: 'Radar',          icon: Radio,           desc: 'Feed de engajamento em tempo real' },
-  '/dashboard': { label: 'Dashboard',       icon: LayoutDashboard, desc: 'Visão geral das métricas' },
-  '/analises':  { label: 'Análises',       icon: Sparkles,        desc: 'Pautas e insights gerados pela IA' },
-  '/insights':  { label: 'Insights',        icon: Instagram,       desc: 'Métricas de perfil e audiência' },
-  '/tendencias': { label: 'Tendências',     icon: Flame,           desc: 'O que está em alta agora' },
-  '/settings':  { label: 'Configurações',  icon: Settings,        desc: 'Conta e preferências do sistema' },
+  '/radar': { label: 'Radar', icon: Radio, desc: 'Feed de engajamento em tempo real' },
+  '/dashboard': { label: 'Dashboard', icon: LayoutDashboard, desc: 'Visão geral das métricas' },
+  '/analises': { label: 'Análises', icon: Sparkles, desc: 'Pautas e insights gerados pela IA' },
+  '/insights': { label: 'Insights', icon: Instagram, desc: 'Métricas de perfil e audiência' },
+  '/tendencias': { label: 'Tendências', icon: Flame, desc: 'O que está em alta agora' },
+  '/settings': { label: 'Configurações', icon: Settings, desc: 'Conta e preferências do sistema' },
 }
 
 export function Header() {

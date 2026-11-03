@@ -19,7 +19,7 @@ import { WordCloud } from '@/components/radar/WordCloud'
 import { ActivityChart } from '@/components/radar/ActivityChart'
 import { InfoTip } from '@/components/ui/InfoTip'
 import { useRadar } from '@/hooks/useRadar'
-import { useAccount, ACCOUNT_COLORS, ACCOUNT_PAGE_TITLES } from '@/contexts/AccountContext'
+import { useAccount, ACCOUNT_COLORS, ACCOUNT_PAGE_TITLES, ACCOUNT_LOGOS } from '@/contexts/AccountContext'
 import { getRecentCommentTexts } from '@/services/radar'
 import { getDoc, doc } from 'firebase/firestore'
 import { db } from '@/services/firebase'
@@ -519,10 +519,13 @@ export default function Radar() {
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div
-            className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+            className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden"
             style={{ backgroundColor: accountColor + '18', border: `1px solid ${accountColor}33` }}
           >
-            <Radio className="w-4 h-4" style={{ color: accountColor }} />
+            {ACCOUNT_LOGOS[account]
+              ? <img src={ACCOUNT_LOGOS[account]} alt="" className="w-full h-full object-contain p-1" />
+              : <Radio className="w-4 h-4" style={{ color: accountColor }} />
+            }
           </div>
           <div>
             <h1 className="text-xl font-bold text-foreground leading-none">{pageTitle}</h1>

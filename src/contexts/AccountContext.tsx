@@ -3,6 +3,27 @@ import { collection, onSnapshot } from 'firebase/firestore'
 import { db } from '@/services/firebase'
 import { useAuth } from '@/hooks/useAuth'
 
+// Logos
+import imiranteLogo from '@/assets/imirante_logo.png'
+import imiranteEsporteLogo from '@/assets/imiranteesporte_logo.png'
+import tvmiranteLogo from '@/assets/tvmirante_logo.png'
+import imirantepoliticaLogo from '@/assets/imirantepolitica_logo.png'
+import mirantefmLogo from '@/assets/mirantefm96_logo.png'
+import geglobomaranhaoLogo from '@/assets/geglobomaranhao_logo.png'
+import g1maranhaoLogo from '@/assets/g1maranhao_logo.png'
+import mirantenewsfmLogo from '@/assets/mirantenewsfm_logo.png'
+
+export const ACCOUNT_LOGOS: Record<string, string | undefined> = {
+  imirante: imiranteLogo,
+  imiranteesporte: imiranteEsporteLogo,
+  tvmirante: tvmiranteLogo,
+  imirantepolitica: imirantepoliticaLogo,
+  mirantefm: mirantefmLogo,
+  'ge.globomaranhao': geglobomaranhaoLogo,
+  'g1maranhao': g1maranhaoLogo,
+  mirantenewsfm: mirantenewsfmLogo,
+}
+
 export type AccountProfile = 'editorial' | 'viral' | 'politica' | 'radio' | 'esporte'
 
 export interface RadarAccountConfig {
@@ -29,11 +50,11 @@ const STATIC_ACCOUNTS: RadarAccountConfig[] = [
   { id: 'ge.globomaranhao', displayName: 'GE Maranhão', shortName: 'GE MA', color: '#41AD62', active: true, emProducao: false, order: 4, profile: 'esporte', collectingSince: '2026-10-19' },
   { id: 'mirantefm', displayName: 'Mirante FM 96,1', shortName: 'FM 96,1', color: '#FF7401', active: true, emProducao: false, order: 5, profile: 'radio', collectingSince: '2026-10-05' },
   { id: 'tvmirante', displayName: 'TV Mirante', shortName: 'TV', color: '#0049AF', active: true, emProducao: false, order: 6, profile: 'viral', collectingSince: '2026-09-29' },
-  { id: 'mirantenewsfm', displayName: 'Mirante News FM 104,1', shortName: 'News FM', color: '#00ACC1', active: true, emProducao: false, order: 7, profile: 'radio', collectingSince: '2026-10-29' },
+  { id: 'mirantenewsfm', displayName: 'Mirante News FM 104,1', shortName: 'News FM', color: '#1726AD', active: true, emProducao: false, order: 7, profile: 'radio', collectingSince: '2026-10-29' },
 ]
 
-export const ACCOUNT_COLORS: Record<string, string> = { imirante: '#38B6FF', imiranteesporte: '#91BD32', imirantepolitica: '#9333EA', mirantefm: '#D85587', 'ge.globomaranhao': '#41AD62', tvmirante: '#0049AF', mirantenewsfm: '#00ACC1' }
-export const ACCOUNT_PAGE_TITLES: Record<string, string> = { imirante: 'Radar iMirante', imiranteesporte: 'Radar Esporte', imirantepolitica: 'Radar Política', mirantefm: 'Radar Mirante FM', 'ge.globomaranhao': 'Radar GE Maranhão', tvmirante: 'Radar TV Mirante', mirantenewsfm: 'Radar News FM' }
+export const ACCOUNT_COLORS: Record<string, string> = { imirante: '#38B6FF', imiranteesporte: '#91BD32', imirantepolitica: '#9333EA', mirantefm: '#D85587', 'ge.globomaranhao': '#41AD62', tvmirante: '#0049AF', mirantenewsfm: '#1726AD' }
+export const ACCOUNT_PAGE_TITLES: Record<string, string> = { imirante: 'Radar iMirante', imiranteesporte: 'Radar Esporte', imirantepolitica: 'Radar Política', mirantefm: 'Radar Mirante FM', 'ge.globomaranhao': 'Radar GE Maranhão', tvmirante: 'Radar TV Mirante', mirantenewsfm: 'Radar Mirante News FM' }
 
 interface AccountContextValue {
   account: string
