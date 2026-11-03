@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { TrendingUp, RefreshCw, ExternalLink, Radio, AlertCircle, Clock, History, X, ArrowRight } from 'lucide-react'
+import { TrendingUp, RefreshCw, ExternalLink, Radio, AlertCircle, Clock, History, X, ArrowRight, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { subscribeTrends, type PlatformTrends, type TrendTopic, type TrendNewsItem } from '@/services/trends'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -344,6 +344,7 @@ export default function TrendsPage() {
   const [radarPosts, setRadarPosts] = useState<RadarMatch[]>([])
   const [postsLoading, setPostsLoading] = useState(true)
   const [modal, setModal] = useState<ModalState | null>(null)
+  const [historyDaysVisible, setHistoryDaysVisible] = useState(2)
 
   useEffect(() => {
     const unsubs = (['google', 'twitter'] as Platform[]).map(platform =>
@@ -391,6 +392,9 @@ export default function TrendsPage() {
 
   const current = trendsData[activePlatform]
   const currentPlatform = PLATFORMS.find(p => p.id === activePlatform)!
+
+  // Reset paginação do histórico ao trocar plataforma ou aba
+  useEffect(() => { setHistoryDaysVisible(2) }, [activePlatform, activeView])
 
   // Last collection = max lastSeen across all topics (all get updated together)
   const lastUpdated = useMemo(() => {
@@ -597,7 +601,7 @@ export default function TrendsPage() {
         ) : (
           /* ── Esta semana ── */
           <div className="space-y-5">
-            {historyWithMatches.map(group => (
+            {historyWithMatches.slice(0, historyDaysVisible).map(group => (
               <div key={group.label}>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/40 mb-2 px-1">
                   {group.label}
@@ -617,6 +621,18 @@ export default function TrendsPage() {
                 </div>
               </div>
             ))}
+            {historyDaysVisible < historyWithMatches.length && (
+              <button
+                onClick={() => setHistoryDaysVisible(v => v + 2)}
+                className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-border/50 text-xs text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors"
+              >
+                <ChevronDown className="w-3.5 h-3.5" />
+                Ver mais {Math.min(2, historyWithMatches.length - historyDaysVisible)} {historyWithMatches.length - historyDaysVisible === 1 ? 'dia' : 'dias'}
+                <span className="text-muted-foreground/40 ml-1">
+                  ({historyWithMatches.length - historyDaysVisible} restante{historyWithMatches.length - historyDaysVisible !== 1 ? 's' : ''})
+                </span>
+              </button>
+            )}
           </div>
         )}
 
