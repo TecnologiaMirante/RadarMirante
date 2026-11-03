@@ -278,6 +278,41 @@ export async function getPostSnapshots(postId: string, maxItems = 48): Promise<i
     .reverse()
 }
 
+// ─── Trends: lightweight recent-posts query ───────────────────────────────────
+// Uses Firestore-level orderBy + limit to avoid full collection scans.
+// Requires composite index: (account ASC, publishedAt DESC).
+export interface TrendsPost {
+  id: string
+  account: string
+  text: string
+  url: string
+  comments: number
+  score: number
+  publishedAt?: import('firebase/firestore').Timestamp
+}
+
+export async function getRecentPostsForTrends(accountId: string, maxDocs = 50): Promise<TrendsPost[]> {
+  const q = query(
+    collection(db, 'posts'),
+    where('account', '==', accountId),
+    orderBy('publishedAt', 'desc'),
+    limit(maxDocs),
+  )
+  const snap = await getDocs(q)
+  return snap.docs.map(d => {
+    const data = d.data()
+    return {
+      id: d.id,
+      account: accountId,
+      text: data.text ?? '',
+      url: data.url ?? '',
+      comments: data.metrics?.comments ?? 0,
+      score: data.trendScore ?? 0,
+      publishedAt: data.publishedAt,
+    }
+  })
+}
+
 // ─── Trigger manual de análise (via Firestore job queue) ─────────────────────
 // Escreve um documento em analysisRequests e aguarda a função backend processar.
 // Evita chamadas HTTP diretas ao Cloud Run (CORS + IAM org policy).

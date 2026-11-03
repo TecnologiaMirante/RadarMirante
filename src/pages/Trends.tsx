@@ -4,12 +4,11 @@ import { TrendingUp, RefreshCw, ExternalLink, Radio, AlertCircle, Clock, History
 import { cn } from '@/lib/utils'
 import { subscribeTrends, type PlatformTrends, type TrendTopic, type TrendNewsItem } from '@/services/trends'
 import { Skeleton } from '@/components/ui/skeleton'
-import { getPosts } from '@/services/radar'
+import { getRecentPostsForTrends } from '@/services/radar'
 import { useAccount } from '@/contexts/AccountContext'
 import { formatDistanceToNow, format, isToday, isYesterday } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import type { Timestamp } from 'firebase/firestore'
-import type { RadarFilters } from '@/types/radar'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -23,7 +22,7 @@ interface RadarMatch {
   url: string
   comments: number
   score: number
-  publishedAt?: import('firebase/firestore').Timestamp
+  publishedAt?: Timestamp
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -326,10 +325,10 @@ function TrendItem({
   )
 }
 
-// ─── Posts cache (module-level, 2 min TTL) ───────────────────────────────────
+// ─── Posts cache (module-level, 5 min TTL) ───────────────────────────────────
 
 let _postsCache: { posts: RadarMatch[]; accountsKey: string; fetchedAt: number } | null = null
-const POSTS_CACHE_TTL = 2 * 60 * 1000
+const POSTS_CACHE_TTL = 5 * 60 * 1000
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
@@ -363,23 +362,21 @@ export default function TrendsPage() {
       return
     }
     setPostsLoading(true)
-    const filters: RadarFilters = { platform: 'all', time: '7d', sort: 'recent' }
-    Promise.all(accounts.map(a => getPosts(filters, a.id)))
+    Promise.all(accounts.map(a => getRecentPostsForTrends(a.id, 50)))
       .then(results => {
         const seen = new Set<string>()
         const merged: RadarMatch[] = []
-        for (let i = 0; i < results.length; i++) {
-          const accountId = accounts[i].id
-          for (const p of results[i]) {
+        for (const posts of results) {
+          for (const p of posts) {
             if (seen.has(p.id)) continue
             seen.add(p.id)
             merged.push({
               postId: p.id,
-              account: (p as unknown as { account?: string }).account ?? accountId,
-              text: p.text ?? '',
-              url: p.url ?? '',
-              comments: p.metrics.comments,
-              score: p.trendScore,
+              account: p.account,
+              text: p.text,
+              url: p.url,
+              comments: p.comments,
+              score: p.score,
               publishedAt: p.publishedAt,
             })
           }
