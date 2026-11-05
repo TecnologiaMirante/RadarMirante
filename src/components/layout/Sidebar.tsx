@@ -5,28 +5,8 @@ import {
   LayoutDashboard, Sparkles, Instagram, ChevronDown, TrendingUp, Flame,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useAccount } from '@/contexts/AccountContext'
+import { useAccount, ACCOUNT_LOGOS } from '@/contexts/AccountContext'
 import { useAuth } from '@/hooks/useAuth'
-import imiranteLogo from '@/assets/imirante_logo.png'
-import imiranteEsporteLogo from '@/assets/imiranteesporte_logo.png'
-import tvmiranteLogo from '@/assets/tvmirante_logo.png'
-import imirantepoliticaLogo from '@/assets/imirantepolitica_logo.png'
-import mirantefmLogo from '@/assets/mirantefm96_logo.png'
-import geglobomaranhaoLogo from '@/assets/geglobomaranhao_logo.png'
-import g1maranhaoLogo from '@/assets/g1maranhao_logo.png'
-// mirantenewsfm_logo.png será adicionado em breve
-// import mirantenewsfmLogo from '@/assets/mirantenewsfm_logo.png'
-
-const ACCOUNT_LOGOS: Record<string, string | undefined> = {
-  imirante: imiranteLogo,
-  imiranteesporte: imiranteEsporteLogo,
-  tvmirante: tvmiranteLogo,
-  imirantepolitica: imirantepoliticaLogo,
-  mirantefm: mirantefmLogo,
-  'ge.globomaranhao': geglobomaranhaoLogo,
-  'g1maranhao': g1maranhaoLogo,
-  mirantenewsfm: undefined, // trocar por mirantenewsfmLogo quando o arquivo chegar
-}
 
 const NAV_GROUPS = [
   {

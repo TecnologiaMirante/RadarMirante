@@ -54,7 +54,7 @@ const STATIC_ACCOUNTS: RadarAccountConfig[] = [
 ]
 
 export const ACCOUNT_COLORS: Record<string, string> = { imirante: '#38B6FF', imiranteesporte: '#91BD32', imirantepolitica: '#9333EA', mirantefm: '#D85587', 'ge.globomaranhao': '#41AD62', 'g1maranhao': '#E8342A', tvmirante: '#0049AF', mirantenewsfm: '#1726AD' }
-export const ACCOUNT_PAGE_TITLES: Record<string, string> = { imirante: 'Radar iMirante', imiranteesporte: 'Radar Esporte', imirantepolitica: 'Radar Política', mirantefm: 'Radar Mirante FM', 'ge.globomaranhao': 'Radar GE Maranhão', 'g1maranhao': 'Radar G1 Maranhão', tvmirante: 'Radar TV Mirante', mirantenewsfm: 'Radar Mirante News FM' }
+export const ACCOUNT_PAGE_TITLES: Record<string, string> = { imirante: 'Radar iMirante', imiranteesporte: 'Radar Imirante Esporte', imirantepolitica: 'Radar Imirante Política', mirantefm: 'Radar Mirante FM', 'ge.globomaranhao': 'Radar GE Maranhão', 'g1maranhao': 'Radar G1 Maranhão', tvmirante: 'Radar TV Mirante', mirantenewsfm: 'Radar Mirante News FM' }
 
 interface AccountContextValue {
   account: string

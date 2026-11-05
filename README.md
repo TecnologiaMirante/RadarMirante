@@ -92,8 +92,9 @@ echo "<token>" | npx firebase functions:secrets:set INSTAGRAM_TOKEN_<RADARID>
 echo "<account_id>" | npx firebase functions:secrets:set INSTAGRAM_ACCOUNT_ID_<RADARID>
 
 # 2. Declarar em functions/src/index.ts (defineSecret + getActiveAccounts)
-# 3. Adicionar ao STATIC_ACCOUNTS em src/contexts/AccountContext.tsx
-# 4. Adicionar logo em src/assets/<radarid>_logo.png e importar no Sidebar
+# 3. Adicionar ao STATIC_ACCOUNTS, ACCOUNT_COLORS, ACCOUNT_PAGE_TITLES e ACCOUNT_LOGOS
+#    em src/contexts/AccountContext.tsx
+# 4. Adicionar logo em src/assets/<radarid>_logo.png
 # 5. Deploy das functions e do hosting
 ```
 

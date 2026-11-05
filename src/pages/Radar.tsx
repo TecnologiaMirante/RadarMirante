@@ -523,7 +523,7 @@ export default function Radar() {
             style={{ backgroundColor: accountColor + '18', border: `1px solid ${accountColor}33` }}
           >
             {ACCOUNT_LOGOS[account]
-              ? <img src={ACCOUNT_LOGOS[account]} alt="" className="w-full h-full object-contain p-1" />
+              ? <img src={ACCOUNT_LOGOS[account]} alt="" className="rounded-lg w-full h-full object-contain p-1" />
               : <Radio className="w-4 h-4" style={{ color: accountColor }} />
             }
           </div>
