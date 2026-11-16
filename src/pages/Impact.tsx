@@ -244,7 +244,7 @@ export default function ImpactPage() {
   function saveBaseline(id: string) {
     setBaselineId(id)
     try { localStorage.setItem('radar-impact-baseline', id) } catch { /* ignore */ }
-    toast.success('Baseline definido')
+    toast.success('Referência definida')
   }
 
   function applyPeriodPreset(days: number) {
@@ -712,6 +712,23 @@ export default function ImpactPage() {
               {/* Selects */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
+                  <p className="text-[10px] font-bold text-amber-500/80 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+                    <Flag className="w-2.5 h-2.5" />Referência
+                  </p>
+                  <select
+                    value={baselineId ?? ''}
+                    onChange={e => saveBaseline(e.target.value)}
+                    className="w-full bg-amber-500/5 border border-amber-500/30 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                  >
+                    {snapshots.map(s => (
+                      <option key={s.id} value={s.id}>
+                        {s.type === 'auto' ? '🤖 ' : '✋ '}{fmtDate(s.capturedAt)} — {s.note || 'Sem nota'}
+                        {s.id === snapshots[snapshots.length - 1]?.id ? ' (mais antigo)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
                   <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-1.5">
                     Visualizando
                   </p>
@@ -724,23 +741,6 @@ export default function ImpactPage() {
                       <option key={s.id} value={s.id}>
                         {s.type === 'auto' ? '🤖 ' : '✋ '}{fmtDate(s.capturedAt)} — {s.note || 'Sem nota'}
                         {s.id === snapshots[0]?.id ? ' (mais recente)' : ''}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold text-amber-500/80 uppercase tracking-widest mb-1.5 flex items-center gap-1">
-                    <Flag className="w-2.5 h-2.5" />Baseline
-                  </p>
-                  <select
-                    value={baselineId ?? ''}
-                    onChange={e => saveBaseline(e.target.value)}
-                    className="w-full bg-amber-500/5 border border-amber-500/30 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-                  >
-                    {snapshots.map(s => (
-                      <option key={s.id} value={s.id}>
-                        {s.type === 'auto' ? '🤖 ' : '✋ '}{fmtDate(s.capturedAt)} — {s.note || 'Sem nota'}
-                        {s.id === snapshots[snapshots.length - 1]?.id ? ' (mais antigo)' : ''}
                       </option>
                     ))}
                   </select>
@@ -1240,7 +1240,7 @@ export default function ImpactPage() {
                         }
                         {isBase && (
                           <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/40 font-semibold">
-                            ⚑ Baseline
+                            ⚑ Referência
                           </span>
                         )}
                         {isLatest && (
@@ -1251,7 +1251,7 @@ export default function ImpactPage() {
                             onClick={e => { e.stopPropagation(); saveBaseline(snap.id) }}
                             className="text-[10px] px-2 py-0.5 rounded border border-border hover:border-amber-500/60 hover:text-amber-500 text-muted-foreground/50 transition-colors"
                           >
-                            <Flag className="w-2.5 h-2.5 inline mr-0.5" />Baseline
+                            <Flag className="w-2.5 h-2.5 inline mr-0.5" />Referência
                           </button>
                         )}
                       </div>

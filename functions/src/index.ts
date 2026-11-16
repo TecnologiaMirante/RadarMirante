@@ -45,6 +45,8 @@ const g1maranhaoToken             = defineSecret('instagram-token-g1maranhao')
 const g1maranhaoAccountId         = defineSecret('instagram-account-id-g1maranhao')
 const mirantenewsfmToken          = defineSecret('INSTAGRAM_TOKEN_MIRANTENEWSFM')
 const mirantenewsfmAccountId      = defineSecret('INSTAGRAM_ACCOUNT_ID_MIRANTENEWSFM')
+const programadaquiToken          = defineSecret('INSTAGRAM_TOKEN_PROGRAMADAQUI')
+const programadaquiAccountId      = defineSecret('INSTAGRAM_ACCOUNT_ID_PROGRAMADAQUI')
 
 interface AccountEntry {
   radarId: string
@@ -102,6 +104,12 @@ function getActiveAccounts(): AccountEntry[] {
       profile: 'radio' as AccountProfile,
       getToken: () => mirantenewsfmToken.value(),
       getAccountId: () => mirantenewsfmAccountId.value(),
+    },
+    {
+      radarId: 'programadaqui',
+      profile: 'radio' as AccountProfile,
+      getToken: () => programadaquiToken.value(),
+      getAccountId: () => programadaquiAccountId.value(),
     },
   ]
 }
@@ -616,7 +624,7 @@ export const syncInsights = onSchedule(
     region: 'southamerica-east1',
     timeoutSeconds: 540,
     memory: '512MiB',
-    secrets: [instagramToken, instagramAccountId, tvmiranteToken, tvmiranteAccountId, imirantepoliticaToken, imirantepoliticaAccountId, mirantefmToken, mirantefmAccountId, imiranteesporteToken, imiranteesporteAccountId, geglobomaranhaoToken, geglobomaranhaoAccountId, g1maranhaoToken, g1maranhaoAccountId, mirantenewsfmToken, mirantenewsfmAccountId],
+    secrets: [instagramToken, instagramAccountId, tvmiranteToken, tvmiranteAccountId, imirantepoliticaToken, imirantepoliticaAccountId, mirantefmToken, mirantefmAccountId, imiranteesporteToken, imiranteesporteAccountId, geglobomaranhaoToken, geglobomaranhaoAccountId, g1maranhaoToken, g1maranhaoAccountId, mirantenewsfmToken, mirantenewsfmAccountId, programadaquiToken, programadaquiAccountId],
   },
   async () => {
     console.log('[syncInsights] Iniciando')
@@ -811,7 +819,7 @@ export const collectInstagram = onSchedule(
     region: 'southamerica-east1',
     timeoutSeconds: 540,
     memory: '512MiB',
-    secrets: [instagramToken, instagramAccountId, tvmiranteToken, tvmiranteAccountId, imirantepoliticaToken, imirantepoliticaAccountId, mirantefmToken, mirantefmAccountId, imiranteesporteToken, imiranteesporteAccountId, geglobomaranhaoToken, geglobomaranhaoAccountId, g1maranhaoToken, g1maranhaoAccountId, mirantenewsfmToken, mirantenewsfmAccountId],
+    secrets: [instagramToken, instagramAccountId, tvmiranteToken, tvmiranteAccountId, imirantepoliticaToken, imirantepoliticaAccountId, mirantefmToken, mirantefmAccountId, imiranteesporteToken, imiranteesporteAccountId, geglobomaranhaoToken, geglobomaranhaoAccountId, g1maranhaoToken, g1maranhaoAccountId, mirantenewsfmToken, mirantenewsfmAccountId, programadaquiToken, programadaquiAccountId],
   },
   async () => {
     console.log('[collectInstagram] Iniciando coleta')
