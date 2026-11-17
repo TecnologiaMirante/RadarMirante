@@ -25,6 +25,7 @@ Plataforma interna de monitoramento de engajamento do Instagram para as contas d
 | Mirante FM 96,1         | rádio     | 05/10/2026        |
 | @tvmirante              | viral     | 29/09/2026        |
 | Mirante News FM 104,1   | rádio     | 29/10/2026        |
+| @programadaqui          | rádio     | 16/11/2026        |
 
 > **Nota**: `ge.globomaranhao` e `g1maranhao` são contas afiliadas à Globo — possuem perfil de engajamento estruturalmente diferente das contas Mirante. Considerar ao interpretar scores e comparativos.
 
@@ -69,7 +70,7 @@ Cada conta tem thresholds calibrados para seu volume de engajamento:
 | `editorial` | 300                 | 2,0                    | imirante, imirantepolitica, g1  |
 | `viral`     | 75                  | 0,5                    | tvmirante                       |
 | `politica`  | 200                 | 0,8                    | imirantepolitica                |
-| `radio`     | 20                  | 0,1                    | mirantefm, mirantenewsfm        |
+| `radio`     | 20                  | 0,1                    | mirantefm, mirantenewsfm, programadaqui |
 | `esporte`   | 50                  | 0,3                    | imiranteesporte, ge.globomaranhao |
 
 ## Secrets (Google Secret Manager)
