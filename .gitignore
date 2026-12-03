@@ -27,6 +27,7 @@ scripts/serviceAccountKey.json
 *serviceAccountKey*.json
 *service-account*.json
 *.key.json
+serviceAccount.json
 
 # ── Claude Code ───────────────────────────────────────────────────────────────
 .claude/
