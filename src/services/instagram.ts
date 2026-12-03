@@ -40,6 +40,21 @@ export async function getInstagramInsights(days = 14, account: string): Promise<
   return snap.docs.map(d => d.data() as InstagramDailyInsight)
 }
 
+export async function getInstagramInsightsByRange(
+  from: string, to: string, account: string,
+): Promise<InstagramDailyInsight[]> {
+  const snap = await getDocs(
+    query(
+      collection(db, 'instagramAccount', account, 'insights'),
+      where('date', '>=', from),
+      where('date', '<=', to),
+      orderBy('date', 'asc'),
+      limit(400),
+    ),
+  )
+  return snap.docs.map(d => d.data() as InstagramDailyInsight)
+}
+
 // ─── Seguidores online por hora ───────────────────────────────────────────────
 
 export async function getOnlineFollowers(account: string): Promise<InstagramOnlineFollowers | null> {

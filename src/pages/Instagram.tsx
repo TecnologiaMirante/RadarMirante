@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ComposedChart, LineChart,
@@ -13,6 +13,7 @@ import { InfoTip } from '@/components/ui/InfoTip'
 import {
   getInstagramProfile,
   getInstagramInsights,
+  getInstagramInsightsByRange,
   getInstagramAudience,
   getInstagramWeeklyActivity,
   getInstagramAggregateInsights,
@@ -236,8 +237,8 @@ function BreakdownFollowType({ data, label }: { data: Record<string, number>; la
 function BreakdownMediaType({ data, label }: { data: Record<string, number>; label: string }) {
   const tot = Object.values(data).reduce((s, v) => s + v, 0)
   const items = [
-    { key: 'POST',  label: 'Posts',   color: 'bg-primary' },
-    { key: 'REEL',  label: 'Reels',   color: 'bg-pink-400' },
+    { key: 'POST', label: 'Posts', color: 'bg-primary' },
+    { key: 'REEL', label: 'Reels', color: 'bg-pink-400' },
     { key: 'STORY', label: 'Stories', color: 'bg-amber-400' },
   ].filter(x => (data[x.key] ?? 0) > 0)
   if (!items.length) return null
@@ -282,7 +283,11 @@ function AudienceBar({ label, value, total, color }: {
 
 // ─── Implementação completa (pronta para ativar) ──────────────────────────────
 
-type Period = 7 | 14 | 30
+type PresetDays = 7 | 14 | 30
+type InsightPeriod =
+  | { mode: 'preset'; days: PresetDays }
+  | { mode: 'all' }
+  | { mode: 'custom'; from: string; to: string }
 type PostSort = 'engagement' | 'comments' | 'likes' | 'plays'
 
 // Formata milissegundos como "Xs" ou "Xm Ys"
@@ -292,17 +297,168 @@ function fmtMs(ms: number): string {
   return `${Math.floor(s / 60)}m ${s % 60}s`
 }
 
-const PERIODS: { value: Period; label: string }[] = [
+const PRESET_PERIODS: { value: PresetDays; label: string }[] = [
   { value: 7, label: '7 dias' },
   { value: 14, label: '14 dias' },
   { value: 30, label: '30 dias' },
 ]
 
+// "2026-09-21" → "21/09/26"
+function fmtIso(s: string): string {
+  const [y, m, d] = s.split('-')
+  return `${d}/${m}/${y.slice(2)}`
+}
+// "2026-09-21" → "21/09"
+function fmtIsoShort(s: string): string {
+  const [, m, d] = s.split('-')
+  return `${d}/${m}`
+}
+
+function periodLabel(p: InsightPeriod, since?: string): string {
+  if (p.mode === 'preset') return `Últimos ${p.days} dias`
+  if (p.mode === 'all') return since ? `Desde ${fmtIso(since)}` : 'Todo o histórico'
+  return `${fmtIsoShort(p.from)} – ${fmtIsoShort(p.to)}`
+}
+
+function PeriodDropdown({
+  value, onChange, maxDays, since,
+}: {
+  value: InsightPeriod
+  onChange: (v: InsightPeriod) => void
+  maxDays: number
+  since?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const [fromVal, setFromVal] = useState('')
+  const [toVal, setToVal] = useState('')
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (value.mode === 'custom') { setFromVal(value.from); setToVal(value.to) }
+  }, [value])
+
+  useEffect(() => {
+    if (!open) return
+    function handle(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', handle)
+    return () => document.removeEventListener('mousedown', handle)
+  }, [open])
+
+  const isCustom = value.mode === 'custom'
+  const isAll = value.mode === 'all'
+
+  function applyCustom() {
+    if (!fromVal || !toVal) return
+    onChange({ mode: 'custom', from: fromVal, to: toVal })
+    setOpen(false)
+  }
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen(v => !v)}
+        className={cn(
+          'flex items-center gap-1.5 h-8 px-3 rounded-md border text-xs font-medium transition-all',
+          open || isCustom || isAll
+            ? 'bg-primary/10 border-primary/40 text-primary'
+            : 'bg-card border-border text-muted-foreground hover:border-border/80 hover:text-foreground',
+        )}
+      >
+        <span className="max-w-[140px] truncate">{periodLabel(value, since)}</span>
+        <svg className={cn('w-3 h-3 transition-transform flex-shrink-0', open && 'rotate-180')} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+
+      {open && (
+        <div className="absolute top-full mt-1.5 right-0 w-56 rounded-xl border border-border bg-popover shadow-xl z-50 overflow-hidden py-1.5">
+          <p className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest px-3 pt-2 pb-1">Período</p>
+          {PRESET_PERIODS.map(p => {
+            const unavailable = p.value > maxDays
+            const active = value.mode === 'preset' && value.days === p.value
+            return (
+              <button
+                key={p.value}
+                disabled={unavailable}
+                title={unavailable && since ? `Dados disponíveis apenas desde ${since}` : undefined}
+                onClick={() => { if (!unavailable) { onChange({ mode: 'preset', days: p.value }); setOpen(false) } }}
+                className={cn(
+                  'w-full flex items-center justify-between px-3 py-1.5 text-sm transition-colors',
+                  unavailable
+                    ? 'opacity-30 cursor-not-allowed text-foreground/40'
+                    : active
+                      ? 'bg-primary/10 text-primary font-semibold'
+                      : 'text-foreground/80 hover:bg-accent hover:text-foreground',
+                )}
+              >
+                <span>{p.label}</span>
+                {active && <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />}
+              </button>
+            )
+          })}
+
+          <button
+            onClick={() => { onChange({ mode: 'all' }); setOpen(false) }}
+            className={cn(
+              'w-full flex items-center justify-between px-3 py-1.5 text-sm transition-colors',
+              isAll
+                ? 'bg-primary/10 text-primary font-semibold'
+                : 'text-foreground/80 hover:bg-accent hover:text-foreground',
+            )}
+          >
+            <span>Todo o histórico</span>
+            {isAll && <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />}
+          </button>
+
+          <div className="border-t border-border/40 mt-1.5 px-3 pt-2.5 pb-2.5 space-y-2">
+            <p className={cn(
+              'text-[9px] font-bold uppercase tracking-widest',
+              isCustom ? 'text-primary' : 'text-muted-foreground/50',
+            )}>
+              Período personalizado {isCustom && '✓'}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-0.5">
+                <label className="text-[10px] text-muted-foreground/70">De</label>
+                <input
+                  type="date"
+                  value={fromVal}
+                  min={since}
+                  max={toVal || undefined}
+                  onChange={e => setFromVal(e.target.value)}
+                  className="w-full h-7 px-1.5 rounded border border-border bg-card text-[11px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+                />
+              </div>
+              <div className="space-y-0.5">
+                <label className="text-[10px] text-muted-foreground/70">Até</label>
+                <input
+                  type="date"
+                  value={toVal}
+                  min={fromVal || since}
+                  onChange={e => setToVal(e.target.value)}
+                  className="w-full h-7 px-1.5 rounded border border-border bg-card text-[11px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+                />
+              </div>
+            </div>
+            <button
+              onClick={applyCustom}
+              disabled={!fromVal || !toVal}
+              className="w-full h-7 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Aplicar período
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 const POST_SORTS: { value: PostSort; label: string }[] = [
   { value: 'engagement', label: 'Engajamento' },
-  { value: 'comments',   label: 'Comentários' },
-  { value: 'likes',      label: 'Curtidas' },
-  { value: 'plays',      label: 'Reels' },
+  { value: 'comments', label: 'Comentários' },
+  { value: 'likes', label: 'Curtidas' },
+  { value: 'plays', label: 'Reels' },
 ]
 
 const AGE_BUCKETS = ['13-17', '18-24', '25-34', '35-44', '45-54', '55-64', '65+']
@@ -319,19 +475,26 @@ export default function InstagramPage() {
   const [aggregateInsights, setAggregateInsights] = useState<InstagramAggregateInsights | null>(null)
   const [posts, setPosts] = useState<RadarPost[]>([])
   const [loading, setLoading] = useState(true)
-  const [period, setPeriod] = useState<Period>(14)
-  // Clamp period to available data whenever account changes
+  const [insightPeriod, setInsightPeriod] = useState<InsightPeriod>({ mode: 'preset', days: 30 })
+  // Clamp preset to available data whenever account changes
   useEffect(() => {
-    if (maxDays < period) setPeriod(maxDays <= 7 ? 7 : 14)
+    setInsightPeriod(p => {
+      if (p.mode !== 'preset') return p
+      if (maxDays < p.days) return { mode: 'preset', days: maxDays <= 7 ? 7 : 14 }
+      return p
+    })
   }, [account]) // eslint-disable-line react-hooks/exhaustive-deps
   const [postSort, setPostSort] = useState<PostSort>('engagement')
+  // customInsights: dados buscados para o range personalizado (não sobrescreve allInsights)
+  const [customInsights, setCustomInsights] = useState<InstagramDailyInsight[]>([])
 
   async function load() {
     setLoading(true)
     try {
+      const fetchDays = Math.min(maxDays, 365)
       const [p, i, a, wa] = await Promise.all([
         getInstagramProfile(account),
-        getInstagramInsights(30, account),
+        getInstagramInsights(fetchDays, account),
         getInstagramAudience(account).catch(() => null),
         getInstagramWeeklyActivity(account).catch(() => null),
       ])
@@ -348,16 +511,32 @@ export default function InstagramPage() {
     }
   }
 
-  async function loadAgg() {
-    const agg = await getInstagramAggregateInsights(account, period as 7 | 14 | 30).catch(() => null)
+  async function loadAgg(p: InsightPeriod) {
+    if (p.mode !== 'preset') { setAggregateInsights(null); return }
+    const agg = await getInstagramAggregateInsights(account, p.days).catch(() => null)
     setAggregateInsights(agg)
   }
 
   useEffect(() => { void load() }, [account])
-  useEffect(() => { void loadAgg() }, [account, period])
+  useEffect(() => {
+    void loadAgg(insightPeriod)
+    if (insightPeriod.mode === 'custom') {
+      getInstagramInsightsByRange(insightPeriod.from, insightPeriod.to, account)
+        .then(setCustomInsights)
+        .catch(() => setCustomInsights([]))
+    }
+  }, [account, insightPeriod]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const insights = useMemo(() => allInsights.slice(-period), [allInsights, period])
-  const prevInsights = useMemo(() => allInsights.slice(-period * 2, -period), [allInsights, period])
+  const insights = useMemo(() => {
+    if (insightPeriod.mode === 'preset') return allInsights.slice(-insightPeriod.days)
+    if (insightPeriod.mode === 'custom') return customInsights
+    return allInsights // 'all'
+  }, [allInsights, customInsights, insightPeriod])
+
+  const prevInsights = useMemo(() => {
+    if (insightPeriod.mode !== 'preset') return []
+    return allInsights.slice(-insightPeriod.days * 2, -insightPeriod.days)
+  }, [allInsights, insightPeriod])
 
   // KPIs
   const reach7 = sum(insights, 'reach')
@@ -372,34 +551,40 @@ export default function InstagramPage() {
   const prevGain = sum(prevInsights, 'followerGain')
 
   // Detecta métricas que ainda não têm dados
-  const hasReach           = sum(allInsights, 'reach') > 0
-  const hasImpressions     = sum(allInsights, 'impressions') > 0
-  const hasProfileViews    = sum(allInsights, 'profileViews') > 0
-  const hasWebsiteClicks   = sum(allInsights, 'websiteClicks') > 0
-  const hasEngaged         = sum(allInsights, 'accountsEngaged') > 0
-  const hasInteractions    = sum(allInsights, 'totalInteractions') > 0
+  const hasReach = sum(allInsights, 'reach') > 0
+  const hasImpressions = sum(allInsights, 'impressions') > 0
+  const hasProfileViews = sum(allInsights, 'profileViews') > 0
+  const hasWebsiteClicks = sum(allInsights, 'websiteClicks') > 0
+  const hasEngaged = sum(allInsights, 'accountsEngaged') > 0
+  const hasInteractions = sum(allInsights, 'totalInteractions') > 0
 
   // KPIs de engajamento
-  const engaged7    = sum(insights, 'accountsEngaged')
+  const engaged7 = sum(insights, 'accountsEngaged')
   const prevEngaged = sum(prevInsights, 'accountsEngaged')
-  const interact7   = sum(insights, 'totalInteractions')
-  const prevInter   = sum(prevInsights, 'totalInteractions')
+  const interact7 = sum(insights, 'totalInteractions')
+  const prevInter = sum(prevInsights, 'totalInteractions')
 
   // Taxa de engajamento = contas engajadas / alcance
-  const engRate     = reach7 > 0 && engaged7 > 0 ? Math.round((engaged7 / reach7) * 1000) / 10 : 0
+  const engRate = reach7 > 0 && engaged7 > 0 ? Math.round((engaged7 / reach7) * 1000) / 10 : 0
 
   // Detecta métricas cujo histórico ainda está acumulando (7d ≥ 90% do total de 30d → dados antigos zerados)
-  const impr30  = sum(allInsights, 'impressions')
+  const impr30 = sum(allInsights, 'impressions')
   const reach30 = sum(allInsights, 'reach')
-  const pv30    = sum(allInsights, 'profileViews')
-  const wc30    = sum(allInsights, 'websiteClicks')
-  const eng30   = sum(allInsights, 'accountsEngaged')
-  const int30   = sum(allInsights, 'totalInteractions')
-  const imprAccumulating    = hasImpressions  && impr7  >= impr30  * 0.9
-  const pviewsAccumulating  = hasProfileViews && pviews7 >= pv30   * 0.9
-  const wcAccumulating      = hasWebsiteClicks && wclicks7 >= wc30  * 0.9
-  const engagedAccumulating = hasEngaged      && engaged7 >= eng30  * 0.9
-  const interAccumulating   = hasInteractions && interact7 >= int30 * 0.9
+  const pv30 = sum(allInsights, 'profileViews')
+  const wc30 = sum(allInsights, 'websiteClicks')
+  const eng30 = sum(allInsights, 'accountsEngaged')
+  const int30 = sum(allInsights, 'totalInteractions')
+  const imprAccumulating = hasImpressions && impr7 >= impr30 * 0.9
+  const pviewsAccumulating = hasProfileViews && pviews7 >= pv30 * 0.9
+  const wcAccumulating = hasWebsiteClicks && wclicks7 >= wc30 * 0.9
+  const engagedAccumulating = hasEngaged && engaged7 >= eng30 * 0.9
+  const interAccumulating = hasInteractions && interact7 >= int30 * 0.9
+
+  const periodSuffix = insightPeriod.mode === 'preset'
+    ? `${insightPeriod.days}d`
+    : insightPeriod.mode === 'all'
+      ? 'histórico'
+      : `${fmtIsoShort(insightPeriod.from)}–${fmtIsoShort(insightPeriod.to)}`
 
   const latestFollow = allInsights.length > 0
     ? (allInsights[allInsights.length - 1].followerCount || profile?.followersCount || 0)
@@ -461,7 +646,7 @@ export default function InstagramPage() {
     return base.sort((a, b) => {
       switch (postSort) {
         case 'engagement': return (b.metrics.comments + b.metrics.likes) - (a.metrics.comments + a.metrics.likes)
-        case 'likes':      return (b.metrics.likes    ?? 0) - (a.metrics.likes    ?? 0)
+        case 'likes': return (b.metrics.likes ?? 0) - (a.metrics.likes ?? 0)
         case 'plays': {
           const diff = (b.insights?.plays ?? 0) - (a.insights?.plays ?? 0)
           return diff !== 0 ? diff : (b.metrics.comments + b.metrics.likes) - (a.metrics.comments + a.metrics.likes)
@@ -546,22 +731,7 @@ export default function InstagramPage() {
 
         <div className="flex items-center gap-2 flex-wrap justify-end">
           {since && <MonitoringSince since={since} />}
-          {PERIODS.map(({ value, label }) => {
-            const unavailable = value > maxDays
-            return (
-              <button key={value} onClick={() => !unavailable && setPeriod(value)}
-                disabled={unavailable}
-                title={unavailable ? `Dados disponíveis apenas desde ${since}` : undefined}
-                className={cn('px-3 py-1.5 rounded-full text-xs font-medium border transition-all',
-                  unavailable
-                    ? 'opacity-30 cursor-not-allowed bg-card text-muted-foreground border-border'
-                    : period === value
-                      ? 'bg-pink-500/10 text-pink-400 border-pink-500/30'
-                      : 'bg-card text-muted-foreground border-border hover:border-pink-500/30 hover:text-foreground')}>
-                {label}
-              </button>
-            )
-          })}
+          <PeriodDropdown value={insightPeriod} onChange={setInsightPeriod} maxDays={maxDays} since={since} />
           <button onClick={() => void load()}
             className="p-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-accent transition-colors">
             <RefreshCw className="w-3.5 h-3.5" />
@@ -578,7 +748,7 @@ export default function InstagramPage() {
             <p className="font-semibold text-foreground mb-1">Total de seguidores</p>
             <p className="text-muted-foreground">Contagem atual da conta. O ▲▼ % compara o ganho de seguidores neste período com o período anterior de igual duração.</p>
           </>} />
-        <KpiCard label={`Novos seguidores · ${period}d`}
+        <KpiCard label={`Novos seguidores · ${periodSuffix}`}
           value={gain7 >= 0 ? `+${fmtN(gain7)}` : fmtN(gain7)}
           delta={pctDelta(gain7, prevGain)}
           icon={<Heart className="w-3.5 h-3.5" />}
@@ -587,7 +757,7 @@ export default function InstagramPage() {
             <p className="font-semibold text-foreground mb-1">Novos seguidores líquidos</p>
             <p className="text-muted-foreground">Ganho ou perda total de seguidores no período (novos seguindo menos quem deixou de seguir).</p>
           </>} />
-        <KpiCard label={`Alcance · ${period}d`} value={fmtN(reach7)}
+        <KpiCard label={`Alcance · ${periodSuffix}`} value={fmtN(reach7)}
           delta={pctDelta(reach7, prevReach)} pending={!hasReach}
           icon={<Eye className="w-3.5 h-3.5" />} accent="text-green-400"
           tip={<>
@@ -595,7 +765,7 @@ export default function InstagramPage() {
             <p className="text-muted-foreground">Quantas contas únicas viram algum conteúdo desta conta no período.</p>
           </>} />
         {hasEngaged && reach7 > 0 ? (
-          <KpiCard label={`Taxa de eng. · ${period}d`} value={`${engRate}%`}
+          <KpiCard label={`Taxa de eng. · ${periodSuffix}`} value={`${engRate}%`}
             icon={<TrendingUp className="w-3.5 h-3.5" />} accent="text-violet-400"
             tip={<>
               <p className="font-semibold text-foreground mb-1">Taxa de engajamento</p>
@@ -616,7 +786,7 @@ export default function InstagramPage() {
           </div>
         )}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <KpiCard label={`Impressões · ${period}d`} value={fmtN(impr7)}
+          <KpiCard label={`Impressões · ${periodSuffix}`} value={fmtN(impr7)}
             delta={pctDelta(impr7, prevImpr)} pending={!hasImpressions}
             dim={imprAccumulating}
             icon={<TrendingUp className="w-3.5 h-3.5" />} accent="text-primary"
@@ -625,7 +795,7 @@ export default function InstagramPage() {
               <p className="text-muted-foreground">Total de exibições de todo o conteúdo da conta: posts, reels, <strong className="text-foreground">stories</strong>, explorar e hashtags.</p>
               <p className="text-muted-foreground mt-1.5 border-t border-border/40 pt-1.5">⚠️ Inclui stories, que podem representar a maior parte do total. O Meta Business Suite exibe "Impressões de publicação" (sem stories), por isso os números diferem.</p>
             </>} />
-          <KpiCard label={`Contas engajadas · ${period}d`} value={fmtN(engaged7)}
+          <KpiCard label={`Contas engajadas · ${periodSuffix}`} value={fmtN(engaged7)}
             delta={pctDelta(engaged7, prevEngaged)} pending={!hasEngaged}
             dim={engagedAccumulating}
             icon={<Zap className="w-3.5 h-3.5" />} accent="text-orange-400"
@@ -633,7 +803,7 @@ export default function InstagramPage() {
               <p className="font-semibold text-foreground mb-1">Contas que engajaram</p>
               <p className="text-muted-foreground">Contas únicas que curtiram, comentaram, salvaram ou compartilharam no período.</p>
             </>} />
-          <KpiCard label={`Interações · ${period}d`} value={fmtN(interact7)}
+          <KpiCard label={`Interações · ${periodSuffix}`} value={fmtN(interact7)}
             delta={pctDelta(interact7, prevInter)} pending={!hasInteractions}
             dim={interAccumulating}
             icon={<Heart className="w-3.5 h-3.5" />} accent="text-rose-400"
@@ -641,7 +811,7 @@ export default function InstagramPage() {
               <p className="font-semibold text-foreground mb-1">Total de interações</p>
               <p className="text-muted-foreground">Soma de curtidas + comentários + salvamentos + compartilhamentos no período.</p>
             </>} />
-          <KpiCard label={`Visitas ao perfil · ${period}d`} value={fmtN(pviews7)}
+          <KpiCard label={`Visitas ao perfil · ${periodSuffix}`} value={fmtN(pviews7)}
             delta={pctDelta(pviews7, prevPviews)} pending={!hasProfileViews}
             dim={pviewsAccumulating}
             icon={<InstagramIcon className="w-3.5 h-3.5" />}
@@ -650,7 +820,7 @@ export default function InstagramPage() {
               <p className="text-muted-foreground">Quantas vezes a página do perfil foi acessada no período.</p>
             </>} />
           {profile?.website && (
-            <KpiCard label={`Cliques no link · ${period}d`} value={fmtN(wclicks7)}
+            <KpiCard label={`Cliques no link · ${periodSuffix}`} value={fmtN(wclicks7)}
               delta={pctDelta(wclicks7, prevWclicks)} pending={!hasWebsiteClicks}
               dim={wcAccumulating}
               icon={<Globe className="w-3.5 h-3.5" />} accent="text-yellow-400"
@@ -665,7 +835,7 @@ export default function InstagramPage() {
       {/* ── Follower growth chart ────────────────────────────────────────────── */}
       <Card className="border-border/60">
         <CardContent className="p-5">
-          <SectionTitle title="Crescimento de seguidores" sub={`· últimos ${period} dias`} />
+          <SectionTitle title="Crescimento de seguidores" sub={`· ${periodSuffix}`} />
           {followerChart.length === 0 ? (
             <p className="text-xs text-muted-foreground italic text-center py-8">Sem dados para o período.</p>
           ) : (
@@ -705,7 +875,7 @@ export default function InstagramPage() {
       {/* ── Alcance ─────────────────────────────────────────────────────────── */}
       <Card className="border-border/60">
         <CardContent className="p-5">
-          <SectionTitle title="Alcance" sub={`· últimos ${period} dias`} />
+          <SectionTitle title="Alcance" sub={`· ${periodSuffix}`} />
           {!hasReach ? (
             <MiningPlaceholder metric="alcance" />
           ) : (
@@ -739,7 +909,7 @@ export default function InstagramPage() {
         return (
           <Card className="border-border/60">
             <CardContent className="p-5">
-              <SectionTitle title={`Insights da conta · ${period} dias`} snapshot />
+              <SectionTitle title={`Insights da conta · ${periodSuffix}`} snapshot />
               <div className={cn('grid grid-cols-1 gap-6', cols === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
 
                 {views30 > 0 && (
@@ -959,7 +1129,7 @@ export default function InstagramPage() {
                 const publishedAt = (post.publishedAt as unknown as Timestamp).toDate()
                 const preview = post.text.slice(0, 100).trimEnd() + (post.text.length > 100 ? '…' : '')
                 const rankColors = ['text-yellow-400', 'text-slate-300', 'text-amber-600']
-                const rankBg    = ['bg-yellow-500/8 border-yellow-500/15', 'bg-slate-500/8 border-slate-400/15', 'bg-amber-600/8 border-amber-600/15']
+                const rankBg = ['bg-yellow-500/8 border-yellow-500/15', 'bg-slate-500/8 border-slate-400/15', 'bg-amber-600/8 border-amber-600/15']
                 const isTop3 = i < 3
                 return (
                   <div key={post.id} className={cn(
