@@ -314,11 +314,23 @@ export async function syncInstagramInsights(
       console.warn(`[syncInstagramInsights] ${label} histórico indisponível: ${histResp.error.message}`)
     }
 
-    // Fallback: apenas valor de hoje
+    // Fallback: valor de ontem com janela exata de 24h.
+    // Sem since/until a API retorna janela padrão de 48h, inflando a soma mensal ~2×.
+    const dayEnd = new Date()
+    dayEnd.setUTCHours(0, 0, 0, 0)
+    const dayStart = new Date(dayEnd)
+    dayStart.setDate(dayStart.getDate() - 1)
+
     const resp = await igFetch<IGInsightsResponse>(
       `/${accountId}/insights`,
       token,
-      { metric, metric_type: 'total_value', period: 'day' },
+      {
+        metric,
+        metric_type: 'total_value',
+        period: 'day',
+        since: String(unixFromDate(dayStart)),
+        until: String(unixFromDate(dayEnd)),
+      },
     ).catch(() => null)
 
     if (!resp || resp.error || !resp.data?.[0]) {
@@ -328,12 +340,12 @@ export async function syncInstagramInsights(
 
     const value = resp.data[0].total_value?.value ?? 0
     if (value > 0) {
-      const today = toDateStr(new Date())
-      await db.collection('instagramAccount').doc(radarId).collection('insights').doc(today).set(
+      const yesterday = toDateStr(dayStart)
+      await db.collection('instagramAccount').doc(radarId).collection('insights').doc(yesterday).set(
         { [firestoreField]: value, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
         { merge: true },
       )
-      console.log(`[syncInstagramInsights] ${label} hoje: ${value}`)
+      console.log(`[syncInstagramInsights] ${label} ontem (${yesterday}): ${value}`)
     }
   }
 

@@ -323,6 +323,11 @@ export function InstagramInsightsPanel() {
           <OnlineChart byHour={online.byHour} />
         </div>
       )}
+
+      {/* Nota sobre impressões */}
+      <p className="text-[9px] text-muted-foreground/35 leading-relaxed">
+        ¹ Impressões incluem stories, posts, reels e explorar — pode diferir do Meta Business Suite.
+      </p>
     </div>
   )
 }

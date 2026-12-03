@@ -621,8 +621,9 @@ export default function InstagramPage() {
             dim={imprAccumulating}
             icon={<TrendingUp className="w-3.5 h-3.5" />} accent="text-primary"
             tip={<>
-              <p className="font-semibold text-foreground mb-1">Impressões</p>
-              <p className="text-muted-foreground">Total de vezes que os conteúdos foram exibidos. A mesma pessoa abrindo duas vezes conta como 2 impressões.</p>
+              <p className="font-semibold text-foreground mb-1">Impressões (views totais)</p>
+              <p className="text-muted-foreground">Total de exibições de todo o conteúdo da conta: posts, reels, <strong className="text-foreground">stories</strong>, explorar e hashtags.</p>
+              <p className="text-muted-foreground mt-1.5 border-t border-border/40 pt-1.5">⚠️ Inclui stories, que podem representar a maior parte do total. O Meta Business Suite exibe "Impressões de publicação" (sem stories), por isso os números diferem.</p>
             </>} />
           <KpiCard label={`Contas engajadas · ${period}d`} value={fmtN(engaged7)}
             delta={pctDelta(engaged7, prevEngaged)} pending={!hasEngaged}
